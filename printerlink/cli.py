@@ -10,6 +10,9 @@
   printerlink send PRINTER ACTION   asks for confirmation on the computer, then sends
   printerlink service run           run the always-on service in the foreground
   printerlink mcp                   run the Claude connector (stdio)
+  printerlink remote setup|pair|status|revoke|off
+                                    Claude on the web and phone (HTTPS connector with OAuth; see remote.py)
+  printerlink api                   JSON on stdin/stdout, used by the PrinterLink Mac app
 """
 import argparse, getpass, json, sys
 
@@ -141,6 +144,32 @@ def cmd_setup(a):
               + ". Turn them on and run `printerlink discover`, or `printerlink add`.")
 
 
+def cmd_remote(a):
+    from . import api
+    if a.what == "setup":
+        res = api.remote_set_url({"url": a.url}) if a.url else api.remote_tailscale({"start_funnel": False})
+        print(f"Public address: {res['remote_url']}")
+        if not a.url:
+            print("Publish it with Tailscale Funnel (only this connector's port, HTTPS):")
+            print(f"  {res['funnel_command']}")
+        print(f"\nThen in Claude (claude.ai > Settings > Connectors > Add custom connector) use:\n  {res['connector_url']}")
+        print("When Claude asks you to sign in, run `printerlink remote pair` here and type the code it shows.")
+    elif a.what == "pair":
+        res = api.pair({})
+        print(f"Pairing code: {res['code']}   (works once, for {res['expires_in_s'] // 60} minutes)")
+    elif a.what == "status":
+        cfg = config.load_config()
+        from . import remote
+        st = remote.status()
+        print(f"Public address: {cfg.get('remote_url') or 'off'}   local port: {cfg['remote_port']}")
+        print(f"Signed-in clients: {', '.join(c['name'] for c in st['clients']) or 'none'}; active tokens: {st['active_tokens']}")
+    elif a.what == "revoke":
+        print(f"Signed out {api.remote_revoke({}).get('revoked_clients', 0)} client(s).")
+    elif a.what == "off":
+        res = api.remote_off({})
+        print("Claude on phone & web turned off. " + res.get("note", ""))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="printerlink", description="Live status and confirmed control for Bambu Lab printers.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -154,6 +183,9 @@ def main(argv=None):
     x = sub.add_parser("send"); x.add_argument("printer"); x.add_argument("action", choices=sorted(commands.COMMANDS))
     x = sub.add_parser("service"); x.add_argument("what", choices=["run"])
     sub.add_parser("mcp")
+    x = sub.add_parser("remote"); x.add_argument("what", choices=["setup", "pair", "status", "revoke", "off"])
+    x.add_argument("--url", help="public https address of your own tunnel (default: this Mac's Tailscale name)")
+    sub.add_parser("api")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "status": cmd_status(a)
@@ -165,6 +197,10 @@ def main(argv=None):
         elif a.cmd == "list": cmd_list(a)
         elif a.cmd == "setup": cmd_setup(a)
         elif a.cmd == "service": daemon.run()
+        elif a.cmd == "remote": cmd_remote(a)
+        elif a.cmd == "api":
+            from .api import main as m
+            m()
         elif a.cmd == "mcp":
             from .mcp_server import main as m
             m()

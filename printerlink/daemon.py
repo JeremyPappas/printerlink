@@ -179,6 +179,13 @@ class Handler(socketserver.StreamRequestHandler):
                     res = snap
                 elif op == "command":
                     res = fleet.command(req.get("printer", ""), req.get("action", ""))
+                elif op == "pair":
+                    from . import remote
+                    res = remote.new_pairing_code() if fleet.cfg.get("remote_url") else {
+                        "error": "Claude on phone & web isn't set up: set a public address first (printerlink remote setup)."}
+                elif op == "remote_revoke":
+                    from . import remote
+                    res = remote.revoke_all()
                 elif op == "explain":
                     code = req.get("code", "")
                     res = {"code": code, "text": report.explain(code, req.get("serial_prefix", ""), fleet.hms)
@@ -189,6 +196,16 @@ class Handler(socketserver.StreamRequestHandler):
                 res = {"error": f"{type(e).__name__}: {e}"}
             self.wfile.write((json.dumps(res) + "\n").encode())
             self.wfile.flush()
+
+
+def _remote(cfg):
+    from . import remote
+    while True:
+        try:
+            remote.serve(cfg["remote_url"], int(cfg["remote_port"]), log=log)
+        except Exception as e:
+            log("Claude connector stopped:", f"{type(e).__name__}: {e}")
+        time.sleep(30)
 
 
 class Server(socketserver.ThreadingUnixStreamServer):
@@ -202,6 +219,8 @@ def run():
     for p in fleet.printers:
         threading.Thread(target=fleet.worker, args=(p,), daemon=True).start()
     threading.Thread(target=fleet.writer, daemon=True).start()
+    if fleet.cfg.get("remote_url"):
+        threading.Thread(target=_remote, args=(fleet.cfg,), daemon=True).start()
     sp = sock_path()
     if os.path.exists(sp):
         os.unlink(sp)

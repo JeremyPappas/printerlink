@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>io.github.jeremypappas.printerlink</string>
+  <key>CFBundleName</key><string>PrinterLink</string>
+  <key>CFBundleDisplayName</key><string>PrinterLink</string>
+  <key>CFBundleExecutable</key><string>PrinterLink</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>__VERSION__</string>
+  <key>CFBundleVersion</key><string>__BUILD__</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSHumanReadableCopyright</key><string>MIT License. Not affiliated with Bambu Lab.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>PrinterLink finds your Bambu Lab printers on your local network and reads their status. Commands are sent only after you confirm them.</string>
+  <key>NSAppleEventsUsageDescription</key><string>PrinterLink shows a confirmation dialog before sending any command to a printer.</string>
+</dict>
+</plist>

@@ -36,6 +36,10 @@ DEFAULTS = {
     "hms_catalog": "/Applications/Bambu Bar.app/Contents/Resources/hms_en.json.deflate",
     "cloud_region": "global",   # or "china"
     "confirm_timeout_s": 120,
+    # Claude on the web and phone (remote.py): the public HTTPS address of your tunnel, e.g.
+    # "https://my-mac.tail1234.ts.net". Empty = off. The connector itself listens on 127.0.0.1:remote_port.
+    "remote_url": "",
+    "remote_port": 8765,
 }
 
 
@@ -49,6 +53,17 @@ def load_config():
     cfg["status_dirs"] = [os.path.expanduser(d.replace("{home}", home())) for d in cfg["status_dirs"]]
     cfg["hms_catalog"] = os.path.expanduser(cfg["hms_catalog"])
     return cfg
+
+
+def save_config_values(**values):
+    """Update keys in config.json, keeping anything else the user put there."""
+    try:
+        with open(path("config.json")) as f:
+            cfg = json.load(f)
+    except (FileNotFoundError, ValueError):
+        cfg = {}
+    cfg.update(values)
+    atomic_write(path("config.json"), json.dumps(cfg, indent=1))
 
 
 def atomic_write(p, text, mode=0o600):

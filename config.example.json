@@ -1,0 +1,7 @@
+{
+  "status_dirs": ["{home}/status", "~/Library/CloudStorage/GoogleDrive-*/My Drive/PrinterLink"],
+  "status_basename": "printers-status",
+  "hms_catalog": "/Applications/Bambu Bar.app/Contents/Resources/hms_en.json.deflate",
+  "cloud_region": "global",
+  "confirm_timeout_s": 120
+}

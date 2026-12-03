@@ -1,0 +1,10 @@
+PrinterLink is an independent project, not affiliated with or endorsed by Bambu Lab.
+"Bambu Lab" is a trademark of its owner, used here only to describe compatibility.
+
+printerlink/certs/*.pem: Bambu Lab's public certificate authorities, as collected by
+  ha-bambulab (https://github.com/greghesp/ha-bambulab), MIT License, Copyright (c) 2023 ha-bambulab contributors,
+  and distributed by Bambu Bar (https://github.com/rolottr/bambu-bar), MIT License, Copyright (c) 2026 NINA LABS, LLC.
+
+Protocol behaviour (report fields, packed temperatures, HMS code layout, the Developer Mode flag, SSDP discovery,
+Bambu Studio's settings format and the unofficial cloud sign-in flow) was learned from those projects' source.
+No code was copied verbatim; PrinterLink is a separate implementation in Python.

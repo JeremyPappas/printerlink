@@ -1,0 +1,16 @@
+# Your settings, printer list and secrets live outside the repo, but never commit copies:
+config.json
+printers.json
+secrets.json
+*.sock
+status/
+# Python / build
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+# macOS
+.DS_Store

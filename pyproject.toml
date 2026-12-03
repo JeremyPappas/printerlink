@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "printerlink"
+version = "0.1.0"
+description = "Live status and confirmed control of Bambu Lab 3D printers on your local network, with an MCP server for Claude."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.2"]
+
+[project.optional-dependencies]
+cloud = ["curl_cffi>=0.7"]
+
+[project.scripts]
+printerlink = "printerlink.cli:main"
+
+[tool.setuptools]
+packages = ["printerlink", "printerlink.certs"]
+
+[tool.setuptools.package-data]
+"printerlink.certs" = ["*.pem"]

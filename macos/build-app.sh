@@ -10,7 +10,7 @@
 # Contents/Resources/engine. Every binary is signed with the hardened runtime, inside out.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OUT="$ROOT/build"
+OUT="${OUT:-$ROOT/build}"  # build outside iCloud-synced folders: File Provider re-adds Finder metadata codesign rejects
 APP="$OUT/PrinterLink.app"
 RELEASE=0; [ "${1:-}" = "--release" ] && RELEASE=1
 NOTARY_PROFILE="${NOTARY_PROFILE:-printerlink-notary}"
@@ -65,7 +65,10 @@ if [ "$RELEASE" = 1 ] && [[ "$SIGN_ID" != "Developer ID Application:"* ]]; then
   echo "--release needs a Developer ID Application identity (found: $SIGN_ID). See docs/SIGNING.md."; exit 1
 fi
 echo "Identity: $SIGN_ID"
-sign() { codesign --force --options runtime "${TS[@]}" --sign "$SIGN_ID" "$@"; }
+# Hardened runtime (needed for notarization) enforces same-team library loading, which an ad-hoc signature has no team for.
+RT=(--options runtime); [ "$SIGN_ID" = "-" ] && RT=()
+sign() { codesign --force ${RT[@]+"${RT[@]}"} "${TS[@]}" --sign "$SIGN_ID" "$@"; }
+xattr -cr "$APP"
 # Inside out: every library, then the engine executable, then the app.
 find "$APP/Contents/Resources/engine" -type f \( -name '*.so' -o -name '*.dylib' -o -perm -u+x \) -print0 |
   while IFS= read -r -d '' f; do

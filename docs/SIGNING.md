@@ -19,7 +19,7 @@ the certificate):
 Then build, sign, notarize and staple:
 
 ```bash
-macos/build-app.sh --release
+OUT=~/Library/Caches/PrinterLink-build macos/build-app.sh --release
 ```
 
 It signs every binary inside out with the hardened runtime, submits the app and then the disk image to Apple,
